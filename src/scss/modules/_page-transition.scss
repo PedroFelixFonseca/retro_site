@@ -1,0 +1,76 @@
+.page-transition {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  color: #24231f;
+  background: rgba(242, 235, 222, 0.94);
+  backdrop-filter: blur(0.75rem);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 500ms ease, visibility 0s linear 500ms;
+
+  &.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+}
+
+.page-transition__title {
+  font-family: "Apple Garamond", Georgia, serif;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+}
+
+.page-transition__message {
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+}
+
+.page-transition__indicator {
+  width: 3rem;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left;
+  animation: page-transition-progress 900ms ease-in-out infinite alternate;
+}
+
+.interface-back {
+  position: fixed;
+  z-index: 1;
+  top: clamp(1rem, 4vw, 2.5rem);
+  right: clamp(1rem, 4vw, 2.5rem);
+  padding: 0.6rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: background-color 200ms ease, color 200ms ease;
+
+  &:hover,
+  &:focus-visible {
+    color: #f2ebde;
+    background: #24231f;
+  }
+}
+
+@keyframes page-transition-progress {
+  to {
+    opacity: 0.4;
+    transform: scaleX(0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    transition: none;
+  }
+
+  .page-transition__indicator {
+    animation: none;
+  }
+}

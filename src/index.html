@@ -6,12 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="scss/main.scss" />
   </head>
-  <body>
+  <body data-page="home">
     <h1 class="title">Nostalgia</h1>
 
     <main>
       <div id="canvas-container"></div>
     </main>
+    <div class="page-transition" role="status" aria-live="polite" aria-hidden="true">
+      <span class="page-transition__title">Nostalgia</span>
+      <span class="page-transition__message">Chargement...</span>
+      <span class="page-transition__indicator"></span>
+    </div>
     <script src="js/main.js" type="module"></script>
   </body>
 </html>
