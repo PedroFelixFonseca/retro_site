@@ -110,6 +110,7 @@ const actions = {
   },
 };
 
+
 // Associe chaque maille Three.js à sa cible interactive.
 const meshToTarget = new Map();
 // Contient uniquement les mailles que le raycaster doit tester.
@@ -167,7 +168,7 @@ function buildTargets(model) {
 // Chargement
 // Conserve une référence au modèle une fois celui-ci chargé.
 let retroModel;
-// Crée un chargeur GLTF pour charger le fichier neo_racine_2.glb.
+// Crée un chargeur GLTF pour charger le fichier mac_racine_2.glb.
 new GLTFLoader().load(
   // Résout le chemin du modèle à partir du fichier JavaScript actuel.
   new URL('../assets/mac_racine_2.glb', import.meta.url).href,
