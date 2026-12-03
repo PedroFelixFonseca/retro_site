@@ -10,8 +10,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 const container = document.getElementById('canvas-container');
 // Crée une nouvelle scène dans laquelle seront placés tous les objets visibles.
 const scene = new THREE.Scene();
-// Crée une caméra en perspective avec un champ de vision de 35 degrés.
-const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 1000);
+// Crée une caméra en perspective avec un champ de vision de 40 degrés.
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 1000);
 
 // Crée le moteur de rendu WebGL avec un fond transparent et un antialiasing.
 const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -33,10 +33,10 @@ light.position.set(5, 0, 7);
 scene.add(light);
 
 // Réglages de rotation
-// Convertit l'angle maximal horizontal de 40 degrés en radians.
-const MAX_ROT_Y = THREE.MathUtils.degToRad(40);
-// Convertit l'angle maximal vertical de 10 degrés en radians.
-const MAX_ROT_X = THREE.MathUtils.degToRad(10);
+// Convertit l'angle maximal horizontal de 60 degrés en radians.
+const MAX_ROT_Y = THREE.MathUtils.degToRad(60);
+// Convertit l'angle maximal vertical de 140 degrés en radians.
+const MAX_ROT_X = THREE.MathUtils.degToRad(20);
 // Définit l'intensité du lissage appliqué à chaque image d'animation.
 const SMOOTHING = 0.01;
 
@@ -44,7 +44,7 @@ const SMOOTHING = 0.01;
 const pivot = new THREE.Group();
 // Ajoute ce pivot à la scène.
 scene.add(pivot);
-const cameraTarget = new THREE.Vector3(-1, 0, 0);
+const cameraTarget = new THREE.Vector3( -1, 0, 0);
 let cameraHomePosition;
 let screenObject;
 let isZoomed = false;
@@ -85,9 +85,29 @@ const actions = {
   button:  { click: () => console.log('button')
   },
   
-  monitor: { click: () => isZoomed ? resetCamera() : zoomToScreen() },
-  // Affiche "tower" dans la console lorsqu'il est cliqué.
-  tower:   { click: () => console.log('tower') },
+  monitor: {
+    click: (t) => {
+      const lift = new THREE.Box3().setFromObject(t.root).getSize(new THREE.Vector3()).y * 0.08;
+      gsap.to(t.root.position, {
+        y: t.base.y + lift,
+        duration: 0.3,
+        yoyo: true,
+        repeat: 1,
+        ease: 'power2.inOut',
+        overwrite: true,
+        onComplete: () => { t.root.position.y = t.base.y; },
+      });
+      isZoomed ? resetCamera() : zoomToScreen();
+    },
+  },
+  tower: {
+    click: (t) => gsap.to(t.root.rotation, {
+      y: t.root.rotation.y + Math.PI * 2,
+      duration: 1.5,
+      ease: 'power3.inOut',
+      overwrite: true,
+    }),
+  },
 };
 
 // Associe chaque maille Three.js à sa cible interactive.
@@ -147,7 +167,7 @@ function buildTargets(model) {
 // Chargement
 // Conserve une référence au modèle une fois celui-ci chargé.
 let retroModel;
-// Crée un chargeur GLTF pour charger le fichier mac_racine_2.glb.
+// Crée un chargeur GLTF pour charger le fichier neo_racine_2.glb.
 new GLTFLoader().load(
   // Résout le chemin du modèle à partir du fichier JavaScript actuel.
   new URL('../assets/mac_racine_2.glb', import.meta.url).href,
@@ -375,3 +395,64 @@ window.addEventListener('resize', () => {
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && isZoomed) resetCamera();
 });
+
+
+(() => {
+  const canvas = document.getElementById('dust');
+  const ctx = canvas.getContext('2d');
+
+  const COLOR = '0, 0, 0';  // RGB
+  const DENSITY = 0.0012;        // particles per pixel
+  const MAX_SIZE = 3;           // radius in px
+  const SPEED = 12;                // drift in px per second
+  const MAX_OPACITY = 0.1;
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h, particles, last = 0;
+
+  const rand = (min, max) => Math.random() * (max - min) + min;
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    particles = Array.from({ length: Math.round(w * h * DENSITY) }, () => ({
+      x: rand(0, w),
+      y: rand(0, h),
+      r: rand(0.3, MAX_SIZE),
+      vx: rand(-SPEED, SPEED),
+      vy: rand(-SPEED, SPEED),
+      a: rand(0.1, MAX_OPACITY),
+      phase: rand(0, Math.PI * 2)
+    }));
+    draw(0, 0);
+  }
+
+  function draw(dt, t) {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x = (p.x + p.vx * dt + w) % w;  // wrap around the edges
+      p.y = (p.y + p.vy * dt + h) % h;
+      const twinkle = 0.7 + 0.3 * Math.sin(t + p.phase);
+      ctx.fillStyle = `rgba(${COLOR}, ${p.a * twinkle})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    draw(dt, now / 1000);
+    requestAnimationFrame(loop);
+  }
+
+  addEventListener('resize', resize);
+  resize();
+  if (!still) requestAnimationFrame(loop);
+})();

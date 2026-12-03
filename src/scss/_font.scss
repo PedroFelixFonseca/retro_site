@@ -49,9 +49,21 @@
 .title {
   font-family: 'Apple Garamond', serif;
   font-weight: 300;
-  font-size: 400px;
+  font-size: 12.5rem;
   color: #333;
+  margin: 2rem 3.75rem;
+  line-height: 0.7;
+}
+.subtitle {
+  position: fixed;
+  bottom: 60px;
+  right: 50vw;
+  transform: translateX(50%);
+  font-family: 'Apple Garamond', serif;
+  font-weight: 300;
+  font-size: 3rem;
+  color: #333;
+  margin: 2rem 3.75rem;
+  line-height: 0.8;
   text-align: center;
-  margin: auto;
-  transform: translateY(25%);
 }
