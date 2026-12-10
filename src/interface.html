@@ -1,27 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Jeu de caractères utilisé pour afficher les accents et symboles. -->
     <meta charset="UTF-8">
+    <!-- Règle l'affichage responsive sur les téléphones et tablettes. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Texte affiché dans l'onglet du navigateur. -->
     <title>INTERFACE Nostalgia</title>
+    <!-- Charge les styles SCSS communs à toutes les pages. -->
     <link rel="stylesheet" href="scss/main.scss">
 </head>
+<!-- Identifie cette page comme l'interface de type terminal. -->
 <body data-page="interface" id="interface">
     
-    <h1 class="interface-title">Retro <br />Nostalgia</h1>
-    <div class="interface-content">
-        <h2>Welcome to Nostalgia!</h2>
-        <p>This project was made as an experimentation of the theme “retro” as part of a Interface Design class.
+    <!-- Contenu central présenté dans une fenêtre de terminal. -->
+    <main class="terminal">
+    <h2>&gt; Welcome to Nostalgia_</h2>
+    <p><strong>This is a simple terminal interface.</strong></p>
+     <p>This project was made as an experimentation of the theme “retro” as part of a Interface Design class.
             I did the 3d integration and UI design of the page all 3d models were taken from open source sites and 
             adapted to match the wanted format.</p>
-            
-        </div>
+    <!-- data-page-transition permet au JavaScript d'animer le retour. -->
+    <p><a href="index.html" data-page-transition>← Back</a></p>
+  </main>
+        <!-- Overlay noir affiché pendant la transition vers une autre page. -->
         <div class="page-transition" role="status" aria-live="polite" aria-hidden="true">
-            <span class="page-transition__title">Nostalgia</span>
-            <span class="page-transition__message">Chargement...</span>
-            <span class="page-transition__indicator"></span>
-        </div>
-        <a class="interface-back" href="index.html" data-page-transition>Retour à l’accueil</a>
+            <span class="page-transition-title">Nostalgia</span>
+            <span class="page-transition-message">Chargement...</span>
+            <span class="page-transition-indicator"></span>
+    </div>
+    
+    <!-- Charge la gestion des transitions entre les deux pages. -->
     <script src="js/page-transition.js" type="module"></script>
 </body>
 </html>

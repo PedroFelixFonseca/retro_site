@@ -1,26 +1,34 @@
-
-#interface body {
-  display: block;
-  background: url("/src/img/Texturelabs_Glass_127M.jpg") center / cover no-repeat;
-
+// Mise en page principale de l'écran terminal.
+#interface {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: #0d1a14;
+  font-family: monospace;
 }
 
-.interface-title {
-  margin: 60px;
-  font-family: "Apple Garamond", Georgia, serif;
-  font-weight: 300;
-  line-height: 0.8;
-  font-size: 12rem;
+// Fenêtre centrale ressemblant à une interface en ligne de commande.
+.terminal {
+  background: black;
+  width: min(100%, 48rem);
+  border: 2px solid #7dffb0;
+  padding: 1.5rem;
+  text-shadow: 0 0 8px #7dffb0aa;
+  color: #7dffb0;
 }
 
-.interface-content {
-  margin: 60px;
-  max-width: 37.5rem;
-  font-family: "Apple Garamond", Georgia, serif;
-  font-size: 1.25rem;
-  line-height: 1.5;
+// Grand titre placé en tête du terminal.
+.terminal h2 {
+  font-size: 2rem;
+  margin-bottom: 16px;
 }
 
+// Les liens reprennent la couleur verte du terminal.
+.terminal a {
+  color: #7dffb0;
+}
+
+// Calque fixe qui couvre toute la fenêtre pendant le changement de page.
 .page-transition {
   font-family: "Apple Garamond", Georgia, serif;
   position: fixed;
@@ -30,14 +38,15 @@
   align-content: center;
   justify-items: center;
   gap: 0.75rem;
-  color: #24231f;
-  background: rgba(242, 235, 222, 0.94);
+  color: #f0f0f0;
+  background: rgba(0, 0, 0, 0.94);
   backdrop-filter: blur(0.75rem);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition: opacity 500ms ease, visibility 0s linear 500ms;
 
+  // Classe ajoutée par JavaScript pour rendre le calque visible.
   &.is-visible {
     opacity: 1;
     visibility: visible;
@@ -46,17 +55,19 @@
   }
 }
 
-.page-transition__title {
-  font-family: "Apple Garamond", Georgia, serif;
+// Nom du projet affiché au centre de la transition.
+.page-transition-title {
   font-size: 3rem;
 }
 
-.page-transition__message {
+// Texte secondaire indiquant que la page est en cours de chargement.
+.page-transition-message {
   font-size: 0.875rem;
   letter-spacing: 0.08em;
 }
 
-.page-transition__indicator {
+// Petite barre animée servant d'indicateur de chargement.
+.page-transition-indicator {
   width: 3rem;
   height: 2px;
   background: currentColor;
@@ -64,19 +75,7 @@
   animation: page-transition-progress 900ms ease-in-out infinite alternate;
 }
 
-.interface-back{
-  position: fixed;
-  left: 60px;
-  bottom: 60px;
-  padding: 4px;
-  text-decoration: none;
-  font-family: "Apple Garamond", Georgia, serif;
-  font-size: 1.5rem;
-  background: rgba(242, 235, 222, 0.94);
-  backdrop-filter: blur(0.75rem);
-  color: #24231f;
-}
-
+// Animation qui rétrécit et réduit l'opacité de la barre.
 @keyframes page-transition-progress {
   to {
     opacity: 0.4;
@@ -84,11 +83,12 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  // Désactive les transitions visuelles si l'utilisateur demande moins d'animation.
   .page-transition {
     transition: none;
   }
 
-  .page-transition__indicator {
+  .page-transition-indicator {
     animation: none;
   }
 }

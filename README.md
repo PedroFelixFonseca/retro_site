@@ -1,5 +1,19 @@
 # eikon parcel starter
 
+## Projet Nostalgia
+
+Ce projet contient une page d'accueil présentant un modèle Macintosh en 3D
+et une seconde page appelée `interface`.
+
+- `src/index.html` contient la structure de la page d'accueil.
+- `src/interface.html` contient la page terminale.
+- `src/js/main.js` charge Three.js, construit la scène 3D et dessine les particules.
+- `src/js/page-transition.js` anime le passage d'une page à l'autre.
+- `src/scss/main.scss` centralise l'importation de tous les fichiers de style.
+- `src/assets/` contient les modèles 3D au format GLB.
+- `src/fonts/` contient les variantes locales de la police Apple Garamond.
+- `src/img/` contient les images utilisées comme fonds ou textures.
+
 ## Prérequis
 
 - Git installé

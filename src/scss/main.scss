@@ -1,5 +1,10 @@
+// Importe les définitions des polices locales.
 @import "font";
+// Importe les règles communes à toute la page.
 @import "base";
+// Importe les styles de la mise en page principale.
 @import "layout";
+// Importe les exemples de modules du starter.
 @import "modules/example";
+// Importe les styles spécifiques aux écrans et aux transitions.
 @import "modules/page-transition";

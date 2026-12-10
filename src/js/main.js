@@ -23,10 +23,10 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 container.appendChild(renderer.domElement);
 
 // Lumières
-// Ajoute une lumière ambiante blanche qui éclaire tous les objets uniformément.
-scene.add(new THREE.AmbientLight(0xffffff, 4));
+// Ajoute une lumière ambiante rose qui éclaire tous les objets uniformément.
+scene.add(new THREE.AmbientLight(0xff69b4, 2));
 // Crée une lumière directionnelle blanche pour produire un éclairage directionnel.
-const light = new THREE.DirectionalLight(0xffffff, 3);
+const light = new THREE.DirectionalLight(0xffffff, 4);
 // Place la lumière directionnelle à une position définie dans la scène.
 light.position.set(5, 0, 7);
 // Ajoute la lumière directionnelle à la scène.
@@ -44,7 +44,7 @@ const SMOOTHING = 0.01;
 const pivot = new THREE.Group();
 // Ajoute ce pivot à la scène.
 scene.add(pivot);
-const cameraTarget = new THREE.Vector3( -1, 0, 0);
+const cameraTarget = new THREE.Vector3( 0, 0, 0);
 let cameraHomePosition;
 let screenObject;
 let isZoomed = false;
@@ -81,10 +81,6 @@ const actions = {
     up:   (t) => gsap.to(t.root.position, { x: t.base.x, duration: 0.35, ease: 'elastic.out(1, 0.5)', overwrite: true }),
     
   },
-  // Affiche "button" dans la console lorsqu'il est cliqué.
-  button:  { click: () => console.log('button')
-  },
-  
   monitor: {
     click: (t) => {
       const lift = new THREE.Box3().setFromObject(t.root).getSize(new THREE.Vector3()).y * 0.08;
@@ -139,8 +135,8 @@ function buildTargets(model) {
       if (!t) {
         // Utilise le nœud racine du groupe ou le nœud individuel correspondant.
         const root = rule.mode === 'group' ? model.getObjectByName(rule.root) : n;
-        // Initialise la cible avec son type, sa racine, sa position initiale et ses mailles.
-        t = { type: rule.type, root, base: root.position.clone(), data: {}, meshes: [] };
+        // Initialise la cible avec son type, sa racine, sa position initiale et ses données.
+        t = { type: rule.type, root, base: root.position.clone(), data: {} };
         // Mémorise la cible pour les prochaines mailles du même groupe.
         if (rule.mode === 'group') groups[rule.type] = t;
         // Effectue un calcul supplémentaire pour les touches du clavier.
@@ -149,12 +145,8 @@ function buildTargets(model) {
           mesh.geometry.computeBoundingBox();
           // Calcule 35 % de la hauteur de la touche pour déterminer son déplacement.
           t.data.travel = mesh.geometry.boundingBox.getSize(_size).y * 0.35;
-          // Conserve le nom de la touche dans les données de la cible.
-          t.data.name = n.name;
         }
       }
-      // Ajoute la maille actuelle à la cible correspondante.
-      t.meshes.push(mesh);
       // Permet de retrouver rapidement la cible à partir d'une maille intersectée.
       meshToTarget.set(mesh, t);
       // Ajoute la maille interactive à la liste testée par le raycaster.
@@ -240,23 +232,28 @@ const emit = (name, t) => t && actions[t.type]?.[name]?.(t);
 function zoomToScreen() {
   if (!screenObject) return;
 
+  // Recalcule les dimensions et la position réelle de l'écran dans la scène.
   screenObject.updateWorldMatrix(true, false);
   const bounds = new THREE.Box3().setFromObject(screenObject);
   const center = bounds.getCenter(new THREE.Vector3());
   const size = bounds.getSize(new THREE.Vector3());
+  // Oriente la caméra vers la face visible du moniteur.
   const normal = new THREE.Vector3(1, 0, 0).applyQuaternion(
     screenObject.getWorldQuaternion(new THREE.Quaternion())
   ).normalize();
   if (normal.dot(camera.position.clone().sub(center)) < 0) normal.negate();
 
+  // Calcule la distance nécessaire pour conserver tout l'écran dans la vue.
   const halfFov = THREE.MathUtils.degToRad(camera.fov) / 2;
   const distance = Math.max(
     size.y / (2 * Math.tan(halfFov)),
     size.x / (2 * Math.tan(halfFov) * camera.aspect)
-  ) * 1.05;
+  ) * 1.4;
+  // Place la caméra devant le centre de l'écran.
   const position = center.clone().addScaledVector(normal, distance);
   isZoomed = true;
 
+  // Déplace progressivement la caméra puis ouvre la page terminale.
   gsap.timeline({
     onComplete: () => navigateWithTransition('interface.html'),
   })
@@ -282,6 +279,7 @@ function resetCamera() {
   if (!cameraHomePosition) return;
   isZoomed = false;
 
+  // Ramène la caméra à sa position d'origine.
   gsap.to(camera.position, {
     x: cameraHomePosition.x,
     y: cameraHomePosition.y,
@@ -290,6 +288,7 @@ function resetCamera() {
     ease: 'power3.inOut',
     overwrite: true,
   });
+  // Replace également le point vers lequel la caméra regarde.
   gsap.to(cameraTarget, {
     x: -1,
     y: 0,
@@ -364,12 +363,8 @@ function animate() {
     const t = pick();
     // Vérifie si la cible survolée vient de changer.
     if (t !== hovered) {
-      // Déclenche l'action leave sur l'ancien objet survolé.
-      emit('leave', hovered);
       // Mémorise la nouvelle cible survolée.
       hovered = t;
-      // Déclenche l'action enter sur le nouvel objet survolé.
-      emit('enter', hovered);
       // Affiche un curseur pointeur lorsque le nouvel objet est interactif.
       renderer.domElement.style.cursor = hovered ? 'pointer' : 'default';
     }
@@ -394,25 +389,30 @@ window.addEventListener('resize', () => {
 });
 
 window.addEventListener('keydown', (e) => {
+  // Échap revient de la vue rapprochée à la vue normale.
   if (e.key === 'Escape' && isZoomed) resetCamera();
 });
 
 
+// Poudre noire dessinée sur un deuxième canvas placé au-dessus du modèle.
 (() => {
   const canvas = document.getElementById('dust');
   const ctx = canvas.getContext('2d');
 
-  const COLOR = '0, 0, 0';  // RGB
-  const DENSITY = 0.0012;        // particles per pixel
-  const MAX_SIZE = 3;           // radius in px
-  const SPEED = 12;                // drift in px per second
+  const COLOR = '0, 0, 0'; // Couleur des particules en valeurs RGB.
+  const DENSITY = 0.0012; // Nombre approximatif de particules par pixel.
+  const MAX_SIZE = 3; // Rayon maximal d'une particule en pixels.
+  const SPEED = 12; // Vitesse de déplacement en pixels par seconde.
   const MAX_OPACITY = 0.1;
 
+  // Ne lance pas l'animation si l'utilisateur demande moins de mouvement.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let w, h, particles, last = 0;
 
+  // Génère une valeur aléatoire entre les deux bornes fournies.
   const rand = (min, max) => Math.random() * (max - min) + min;
 
+  // Adapte la résolution du canvas à la taille réelle de l'écran.
   function resize() {
     const dpr = window.devicePixelRatio || 1;
     w = canvas.clientWidth;
@@ -421,6 +421,7 @@ window.addEventListener('keydown', (e) => {
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+    // Crée une particule avec une position, une taille et une vitesse aléatoires.
     particles = Array.from({ length: Math.round(w * h * DENSITY) }, () => ({
       x: rand(0, w),
       y: rand(0, h),
@@ -433,10 +434,11 @@ window.addEventListener('keydown', (e) => {
     draw(0, 0);
   }
 
+  // Déplace les particules et redessine l'image entière à chaque trame.
   function draw(dt, t) {
     ctx.clearRect(0, 0, w, h);
     for (const p of particles) {
-      p.x = (p.x + p.vx * dt + w) % w;  // wrap around the edges
+      p.x = (p.x + p.vx * dt + w) % w; // Réapparaît à gauche après avoir quitté la droite.
       p.y = (p.y + p.vy * dt + h) % h;
       const twinkle = 0.7 + 0.3 * Math.sin(t + p.phase);
       ctx.fillStyle = `rgba(${COLOR}, ${p.a * twinkle})`;
@@ -446,6 +448,7 @@ window.addEventListener('keydown', (e) => {
     }
   }
 
+  // Boucle appelée avant chaque image pour mettre à jour les particules.
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;

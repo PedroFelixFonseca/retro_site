@@ -1,29 +1,35 @@
+// Le modèle border-box inclut les bordures dans les dimensions.
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+// Les liens conservent la couleur de leur texte parent.
 a {
   color: inherit;
 }
 
+// Ces éléments sont affichés en bloc pour éviter les espaces parasites.
 img,
 video {
   display: block;
 }
 
+// Fond dégradé couvrant toute la hauteur disponible.
 body {
   min-height: 100vh;
   background: url("/src/img/background_gradient_1.webp") center / cover no-repeat;
 }
 
 
+// Canvas plein écran placé au-dessus du site pour les particules.
  #dust {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
-    pointer-events: none;  /* clicks pass through to your site */
+    // Ignore les clics afin de ne pas bloquer les interactions.
+    pointer-events: none;
     z-index: 9999;
   }

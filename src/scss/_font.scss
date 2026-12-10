@@ -1,3 +1,4 @@
+// Déclare les différentes variantes disponibles de Apple Garamond.
 @font-face {
   font-family: 'Apple Garamond';
   src: url('../fonts/AppleGaramond.woff2') format('woff2');
@@ -46,6 +47,7 @@
   font-display: swap;
 }
 
+// Grand titre placé en haut à gauche de la page d'accueil.
 .title {
   font-family: 'Apple Garamond', serif;
   font-weight: 300;
@@ -54,6 +56,7 @@
   margin: 2rem 3.75rem;
   line-height: 0.7;
 }
+// Sous-titre centré près du bas de la fenêtre.
 .subtitle {
   position: fixed;
   bottom: 60px;
